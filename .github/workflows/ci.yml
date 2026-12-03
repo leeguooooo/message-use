@@ -1,11 +1,15 @@
 name: ci
+# Runners: the self-hosted `build` Mac by default; set the repository variable USE_HOSTED_RUNNERS=true
+# to go back to GitHub-hosted runners.
 on:
   push:
     branches: [main]
   pull_request:
 jobs:
   check:
-    runs-on: macos-latest
+    # self-hosted: fork PRs must not run on the build Mac
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'macos-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -14,6 +18,6 @@ jobs:
       - run: bunx tsc --noEmit
       - name: build and smoke test binary
         run: |
-          bun build --compile src/cli.ts --outfile /tmp/message-use
-          codesign --force --sign - /tmp/message-use
-          /tmp/message-use version
+          bun build --compile src/cli.ts --outfile "$RUNNER_TEMP/message-use"
+          codesign --force --sign - "$RUNNER_TEMP/message-use"
+          "$RUNNER_TEMP/message-use" version

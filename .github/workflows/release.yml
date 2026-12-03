@@ -1,3 +1,4 @@
+# Forks (repository owner other than leeguooooo) always run on GitHub-hosted runners: the build Mac is not theirs.
 name: release
 # Runners: the self-hosted `build` Mac by default; set the repository variable USE_HOSTED_RUNNERS=true
 # to go back to GitHub-hosted runners.
@@ -11,7 +12,7 @@ jobs:
     strategy:
       matrix:
         # Self-hosted: darwin-arm64 only (the build Mac has no Rosetta to smoke-test an x64 binary).
-        include: ${{ fromJSON(vars.USE_HOSTED_RUNNERS == 'true' && '[{"os":"macos-26","target":"bun-darwin-arm64","asset":"message-use-darwin-arm64"},{"os":"macos-26-intel","target":"bun-darwin-x64","asset":"message-use-darwin-x64"}]' || '[{"os":"build","target":"bun-darwin-arm64","asset":"message-use-darwin-arm64"}]') }}
+        include: ${{ fromJSON((vars.USE_HOSTED_RUNNERS == 'true' || github.repository_owner != 'leeguooooo') && '[{"os":"macos-26","target":"bun-darwin-arm64","asset":"message-use-darwin-arm64"},{"os":"macos-26-intel","target":"bun-darwin-x64","asset":"message-use-darwin-x64"}]' || '[{"os":"build","target":"bun-darwin-arm64","asset":"message-use-darwin-arm64"}]') }}
     runs-on: ${{ matrix.os == 'build' && fromJSON('["self-hosted","build"]') || matrix.os }}
     # secrets 不能出现在步骤级 if 里（整个 workflow 会被拒、没有日志），提到 job 级 env。
     # secret 名与 leeguooooo/chrome-use、iphone-use 一致。

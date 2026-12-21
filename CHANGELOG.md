@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- `upgrade --check` and the daily new-version notice send `Authorization: Bearer` with the first non-empty of `GH_TOKEN` / `GITHUB_TOKEN` when looking up the latest release, so they no longer hit the anonymous GitHub API rate limit. A 401/403 with the token is retried once without it, so a stale token does not break the check. The token is never printed.
+
 ## 0.1.4
 
 - `message-use skill install` (also run by the installer and `upgrade`) no longer writes `~/.claude/skills/message-use` or `~/.codex/skills/message-use` when the Claude Code or Codex plugin already provides the skill, so it is not listed twice. A copy it wrote earlier (a lone, unchanged `SKILL.md`) is removed; anything else in that folder is left alone.

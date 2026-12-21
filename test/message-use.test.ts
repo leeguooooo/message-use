@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { extractCode, smsBrand } from "../src/codes.ts";
 import { appleDateToMs, decodeAttributedBody, msToAppleDate, phoneKey } from "../src/db.ts";
 import { SKILL_MD } from "../src/skill.ts";
+import { fetchLatestVersion, githubToken } from "../src/upgrade.ts";
 import { attributedBody, cleanupFixtures, makeFixture } from "./fixture.ts";
 
 afterEach(cleanupFixtures);
@@ -245,5 +246,46 @@ describe("skill install with host plugins", () => {
     writeFileSync(join(home, ".codex", "config.toml"), '[plugins."message-use@leeguooooo-plugins"]\nenabled = true\n');
     expect(run(home).stdout).toContain("skill copy removed");
     expect(existsSync(codex)).toBe(false);
+  });
+});
+
+describe("upgrade: GitHub token on the release lookup", () => {
+  async function withFakeApi(handle: (auth: string | null) => Response, fn: (url: string, seen: (string | null)[]) => Promise<void>) {
+    const seen: (string | null)[] = [];
+    const server = Bun.serve({ port: 0, fetch: (req) => { const auth = req.headers.get("authorization"); seen.push(auth); return handle(auth); } });
+    try {
+      await fn(`http://127.0.0.1:${server.port}/releases/latest`, seen);
+    } finally {
+      server.stop(true);
+    }
+  }
+  const ok = () => Response.json({ tag_name: "v9.9.9" });
+
+  test("GH_TOKEN wins over GITHUB_TOKEN; blank values are skipped", () => {
+    expect(githubToken({ GH_TOKEN: "a", GITHUB_TOKEN: "b" })).toBe("a");
+    expect(githubToken({ GH_TOKEN: " ", GITHUB_TOKEN: "b" })).toBe("b");
+    expect(githubToken({})).toBeUndefined();
+  });
+  test("sends Authorization: Bearer when a token is set, nothing otherwise", async () => {
+    await withFakeApi(ok, async (url, seen) => {
+      expect(await fetchLatestVersion({ MESSAGE_USE_UPGRADE_LATEST_URL: url, GITHUB_TOKEN: "tok123" })).toEqual({ tag: "v9.9.9" });
+      expect(await fetchLatestVersion({ MESSAGE_USE_UPGRADE_LATEST_URL: url })).toEqual({ tag: "v9.9.9" });
+      expect(seen).toEqual(["Bearer tok123", null]);
+    });
+  });
+  for (const status of [401, 403]) {
+    test(`HTTP ${status} with a token is retried once anonymously`, async () => {
+      await withFakeApi((auth) => auth === null ? ok() : new Response("bad credentials", { status }), async (url, seen) => {
+        expect(await fetchLatestVersion({ MESSAGE_USE_UPGRADE_LATEST_URL: url, GH_TOKEN: "stale" })).toEqual({ tag: "v9.9.9" });
+        expect(seen).toEqual(["Bearer stale", null]);
+      });
+    });
+  }
+  test("the token never shows up in an error", async () => {
+    await withFakeApi(() => new Response("nope", { status: 401 }), async (url) => {
+      const result = await fetchLatestVersion({ MESSAGE_USE_UPGRADE_LATEST_URL: url, GH_TOKEN: "secret-tok" });
+      expect(result).toEqual({ error: "HTTP 401" });
+      expect(JSON.stringify(result)).not.toContain("secret-tok");
+    });
   });
 });

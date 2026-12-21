@@ -19,6 +19,15 @@ export const MESSAGE_USE_UPGRADE_CHECK_ENV = "MESSAGE_USE_UPGRADE_CHECK";
 
 const LATEST_TIMEOUT_MS = 3000;
 
+/** GitHub token for the release lookup: first non-empty of GH_TOKEN, GITHUB_TOKEN. Never printed. */
+export function githubToken(env: NodeJS.ProcessEnv): string | undefined {
+  for (const name of ["GH_TOKEN", "GITHUB_TOKEN"]) {
+    const value = env[name]?.trim();
+    if (value) return value;
+  }
+  return undefined;
+}
+
 export type Version = readonly [number, number, number];
 
 /** "v0.4.3" / "0.4.3" → [0,4,3]; anything else → null. */
@@ -53,11 +62,18 @@ export async function fetchLatestVersion(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(latestReleaseUrl(env), {
+    const url = latestReleaseUrl(env);
+    // The GitHub API answers 403 without a User-Agent.
+    const headers: Record<string, string> = { "user-agent": "message-use-upgrade", accept: "application/vnd.github+json" };
+    const token = githubToken(env);
+    let response = await fetch(url, {
       signal: controller.signal,
-      // The GitHub API answers 403 without a User-Agent.
-      headers: { "user-agent": "message-use-upgrade", accept: "application/vnd.github+json" },
+      headers: token === undefined ? headers : { ...headers, authorization: `Bearer ${token}` },
     });
+    // A stale or under-scoped token must not break the check: retry once anonymously.
+    if (token !== undefined && (response.status === 401 || response.status === 403)) {
+      response = await fetch(url, { signal: controller.signal, headers });
+    }
     if (!response.ok) return { error: `HTTP ${response.status}` };
     const body = (await response.json()) as unknown;
     const tag = typeof body === "object" && body !== null && !Array.isArray(body)

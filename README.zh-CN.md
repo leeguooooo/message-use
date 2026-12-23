@@ -6,16 +6,27 @@
 
 iPhone 把消息同步到 Mac（iCloud 信息，或者短信用「短信转发」）之后，所有消息都在本机的一个数据库里。`message-use` 让 Claude Code、Codex 或其他 agent 直接读它，并通过「信息」App 回复。不用操作手机，也不经过任何云服务。
 
+<p align="center">
+  <a href="#安装">安装</a> · <a href="#安全">安全</a>
+</p>
+
+先在自己的 Mac 上看会话列表，确认会话编号和未读数。公开日志前请遮住姓名和号码。发送消息前，核对收件人和预览内容。
+
 ```bash
 message-use chats                          # 最近的会话：编号、名字、未读数
+```
+<details>
+<summary>更多示例 · 查询与发送预览</summary>
+
+```bash
 message-use history 老王 --limit 20         # 会话可以用编号、号码/邮箱或名字的一部分
 message-use recent --since 1h              # 最近收到的消息
 message-use search "快递" --since 30d
-message-use code --wait 120 --from 支付宝   # 等下一条验证码
 message-use watch --json                   # 实时输出新消息（NDJSON）
 message-use send --to 老王 --text "到了"     # 只预览
-message-use send --to 老王 --text "到了" --yes
 ```
+
+</details>
 
 ## 短信验证码
 

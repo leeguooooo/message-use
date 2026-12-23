@@ -6,16 +6,27 @@
 
 When your iPhone syncs messages to your Mac (Messages in iCloud, or Text Message Forwarding for SMS), every text is in a local database. `message-use` lets Claude Code, Codex, or any agent read it and reply through Messages.app — no phone automation, no cloud service.
 
+<p align="center">
+  <a href="#install">Install</a> · <a href="#safety">Safety</a>
+</p>
+
+Start with the conversation list on your own Mac. It shows chat identifiers and unread counts. Keep names and phone numbers out of public logs. Check the recipient and message preview before sending.
+
 ```bash
 message-use chats                          # recent conversations: id, name, unread
+```
+<details>
+<summary>More examples · search and preview a message</summary>
+
+```bash
 message-use history 老王 --limit 20         # a chat by id, number/email, or part of a name
 message-use recent --since 1h              # latest incoming texts
 message-use search "快递" --since 30d
-message-use code --wait 120 --from 支付宝   # wait for the NEXT verification code
 message-use watch --json                   # stream new messages (NDJSON)
 message-use send --to 老王 --text "到了"     # previews only
-message-use send --to 老王 --text "到了" --yes
 ```
+
+</details>
 
 ## Verification codes
 

@@ -67,7 +67,7 @@ Usage:
 
 Reading needs Full Disk Access for the app that runs message-use (your terminal).
 SMS sending needs Text Message Forwarding enabled for this Mac on the iPhone.
-Opt out of the daily update notice: MESSAGE_USE_NO_UPDATE_CHECK=1.`;
+Opt out of the daily update notice: MESSAGE_USE_NO_UPDATE_CHECK=1 or USE_NO_AUTOUPDATE=1.`;
 
 // ───────────────────────── args ─────────────────────────
 

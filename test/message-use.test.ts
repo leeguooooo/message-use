@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { extractCode, smsBrand } from "../src/codes.ts";
 import { appleDateToMs, decodeAttributedBody, msToAppleDate, phoneKey } from "../src/db.ts";
 import { SKILL_MD } from "../src/skill.ts";
-import { fetchLatestVersion, githubToken } from "../src/upgrade.ts";
+import { fetchLatestVersion, githubToken, updateNoticeDisabled } from "../src/upgrade.ts";
 import { attributedBody, cleanupFixtures, makeFixture } from "./fixture.ts";
 
 afterEach(cleanupFixtures);
@@ -288,4 +288,11 @@ describe("upgrade: GitHub token on the release lookup", () => {
       expect(JSON.stringify(result)).not.toContain("secret-tok");
     });
   });
+});
+
+test("the update notice is off for each opt-out variable, including the family-wide ones", () => {
+  expect(updateNoticeDisabled({}, "list")).toBe(false);
+  for (const name of ["CI", "MESSAGE_USE_NO_UPDATE_CHECK", "USE_NO_UPDATE_CHECK", "USE_NO_AUTOUPDATE"]) {
+    expect(updateNoticeDisabled({ [name]: "1" }, "list")).toBe(true);
+  }
 });

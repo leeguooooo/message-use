@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- The daily new-version check also stops when `USE_NO_AUTOUPDATE` is set, the switch every `*-use` tool shares. `message-use upgrade` still works.
+- Releases now also carry one `SHA256SUMS` file next to the per-file checksums.
+
 ## 0.1.5
 
 - `upgrade --check` and the daily new-version notice send `Authorization: Bearer` with the first non-empty of `GH_TOKEN` / `GITHUB_TOKEN` when looking up the latest release, so they no longer hit the anonymous GitHub API rate limit. A 401/403 with the token is retried once without it, so a stale token does not break the check. The token is never printed.

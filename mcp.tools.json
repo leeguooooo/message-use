@@ -1,0 +1,34 @@
+{
+  "server": "message-use",
+  "bin": "message-use",
+  "json_flag": "--json",
+  "tools": [
+    {
+      "name": "message_list",
+      "argv": [
+        "chats",
+        "--limit",
+        "{limit}"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "message_search",
+      "argv": [
+        "search",
+        "{query}",
+        "--limit",
+        "{limit}"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
